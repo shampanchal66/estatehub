@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}{{ agent.name }} — Properties{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+    <div class="container">
+        {% if is_referral %}
+        <p class="section-kicker amber">🤝 Agent Referral</p>
+        {% endif %}
+        <div class="agent-header">
+            <div class="agent-header-info">
+                {% if agent.photo %}
+                    <img src="{{ agent.photo.url }}" alt="{{ agent.name }}" class="agent-header-photo">
+                {% else %}
+                    <div class="agent-header-photo agent-avatar">{{ agent.name|slice:":1" }}</div>
+                {% endif %}
+                <div>
+                    <h1>{{ agent.name }}</h1>
+                    <p class="agent-header-sub">Real Estate Agent
+                        {% if agent.center %} • {{ agent.center.name }}{% endif %}
+                    </p>
+                    {% if agent.bio %}<p class="agent-header-bio">{{ agent.bio }}</p>{% endif %}
+                    <p class="agent-header-contact">
+                        <a href="mailto:{{ agent.email }}">{{ agent.email }}</a>
+                        {% if agent.phone %} • <a href="tel:{{ agent.phone }}">📞 {{ agent.phone }}</a>{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container section section-topless">
+    <div class="section-head">
+        <div>
+            <p class="section-kicker">Properties by {{ agent.name }}</p>
+            <h2 class="section-title">{{ properties.count }} Available Listing{{ properties.count|pluralize }}</h2>
+        </div>
+    </div>
+
+    <div class="grid">
+        {% for property in properties %}
+            {% include "properties/includes/property_card.html" %}
+        {% empty %}
+            <div class="empty-state">
+                <span class="empty-icon">🏡</span>
+                <h3>No current listings</h3>
+                <p>This agent has no published properties right now. Check back soon.</p>
+                <a class="btn btn-primary" href="{% url 'properties:list' %}">Browse All Properties</a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

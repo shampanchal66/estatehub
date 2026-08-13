@@ -1,0 +1,144 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="dash-form-wrap">
+    <form method="post" enctype="multipart/form-data" class="dash-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="dash-alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+        <div class="dash-form-section">
+            <h3>Listing Details</h3>
+            <div class="dash-form-grid">
+                <label class="field field-span-2">
+                    <span>Title *</span>
+                    <input type="text" name="title" value="{{ form.title.value|default:'' }}" required>
+                    {% if form.title.errors %}<em class="dash-error">{{ form.title.errors }}</em>{% endif %}
+                </label>
+                <label class="field">
+                    <span>Category</span>
+                    <select name="category">{{ form.category }}</select>
+                </label>
+                <label class="field">
+                    <span>Offer type</span>
+                    <select name="offer_type">{{ form.offer_type }}</select>
+                </label>
+                <label class="field">
+                    <span>Price (₹) *</span>
+                    <input type="number" name="price" step="0.01" value="{{ form.price.value|default:'' }}" required>
+                </label>
+                <label class="field">
+                    <span>Status</span>
+                    <select name="status">{{ form.status }}</select>
+                </label>
+            </div>
+        </div>
+
+        <div class="dash-form-section">
+            <h3>Location</h3>
+            <p class="dash-hint">The public site only shows the <strong>area</strong> — the exact address stays private for your team.</p>
+            <div class="dash-form-grid">
+                <label class="field">
+                    <span>Area (public)</span>
+                    <select name="area">{{ form.area }}</select>
+                </label>
+                <label class="field">
+                    <span>Latitude</span>
+                    <input type="text" name="latitude" value="{{ form.latitude.value|default:'' }}" placeholder="e.g. 40.7315">
+                </label>
+                <label class="field">
+                    <span>Longitude</span>
+                    <input type="text" name="longitude" value="{{ form.longitude.value|default:'' }}" placeholder="e.g. -74.2723">
+                </label>
+                <label class="field">
+                    <span>Address (private)</span>
+                    <input type="text" name="address" value="{{ form.address.value|default:'' }}" placeholder="Street address — never shown publicly">
+                </label>
+                <label class="field">
+                    <span>City</span>
+                    <input type="text" name="city" value="{{ form.city.value|default:'' }}" required>
+                </label>
+                <label class="field">
+                    <span>State</span>
+                    <input type="text" name="state" value="{{ form.state.value|default:'' }}">
+                </label>
+                <label class="field">
+                    <span>ZIP code</span>
+                    <input type="text" name="zip_code" value="{{ form.zip_code.value|default:'' }}">
+                </label>
+            </div>
+        </div>
+
+        <div class="dash-form-section">
+            <h3>Specifications</h3>
+            <div class="dash-form-grid">
+                <label class="field"><span>Bedrooms</span><input type="number" name="bedrooms" value="{{ form.bedrooms.value|default:0 }}"></label>
+                <label class="field"><span>Bathrooms</span><input type="number" name="bathrooms" value="{{ form.bathrooms.value|default:0 }}"></label>
+                <label class="field"><span>Area (sqft)</span><input type="number" name="area_sqft" value="{{ form.area_sqft.value|default:0 }}"></label>
+                <label class="field"><span>Lot size (sqft)</span><input type="number" name="lot_size" value="{{ form.lot_size.value|default:0 }}"></label>
+                <label class="field"><span>Year built</span><input type="number" name="year_built" value="{{ form.year_built.value|default:'' }}"></label>
+            </div>
+        </div>
+
+        <div class="dash-form-section">
+            <h3>Agents</h3>
+            <div class="dash-form-grid">
+                <label class="field">
+                    <span>Primary agent</span>
+                    <select name="agent">{{ form.agent }}</select>
+                </label>
+                <label class="field">
+                    <span>Agents clients can contact</span>
+                    <select name="agents" multiple size="4">{{ form.agents }}</select>
+                    <em class="dash-hint">Hold Ctrl/Cmd to select multiple. Clients can pick any of these agents when they inquire.</em>
+                </label>
+            </div>
+        </div>
+
+        <div class="dash-form-section">
+            <h3>Description & Publishing</h3>
+            <label class="field">
+                <span>Description</span>
+                <textarea name="description" rows="5">{{ form.description.value|default:'' }}</textarea>
+            </label>
+            <label class="field">
+                <span>Features & amenities (one per line)</span>
+                <textarea name="features" rows="4" placeholder="Swimming pool&#10;Garage&#10;Fireplace">{{ form.features.value|default:'' }}</textarea>
+            </label>
+            <div class="dash-check-row">
+                <label><input type="checkbox" name="is_featured" {% if form.is_featured.value %}checked{% endif %}> Featured</label>
+                <label><input type="checkbox" name="is_published" {% if form.is_published.value %}checked{% endif %}> Published (visible to clients)</label>
+            </div>
+        </div>
+
+        <div class="dash-form-section">
+            <h3>Photos</h3>
+            <label class="field">
+                <span>Main photo</span>
+                <input type="file" name="main_image" accept="image/*">
+            </label>
+            <label class="field">
+                <span>Add gallery photos (multiple)</span>
+                <input type="file" name="gallery" accept="image/*" multiple>
+            </label>
+            {% if property and property.images.all %}
+            <div class="dash-gallery">
+                {% for img in property.images.all %}
+                    <div class="dash-gallery-item">
+                        <img src="{{ img.image.url }}" alt="">
+                        <a href="{% url 'dashboard:gallery_delete' img.pk %}" onclick="return confirm('Remove this photo?')">✕</a>
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="dash-form-actions">
+            <button class="btn btn-primary" type="submit">Save Property</button>
+            <a class="btn btn-ghost" href="{% url 'dashboard:properties' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

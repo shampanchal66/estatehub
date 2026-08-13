@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard{% endblock %} — EstateHub</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body class="dash-body">
+<div class="dash">
+    <aside class="dash-sidebar">
+        <a class="dash-brand" href="{% url 'dashboard:home' %}">
+            <span class="brand-mark">EH</span>
+            <span class="brand-name">Estate<span>Hub</span></span>
+        </a>
+        <div class="dash-user">
+            <div class="dash-avatar">{{ request.user.first_name|default:request.user.username|slice:":1" }}</div>
+            <div>
+                <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+                {% if center %}<span>{{ center.name }}</span>{% else %}<span>Administrator</span>{% endif %}
+            </div>
+        </div>
+        <nav class="dash-nav">
+            <a href="{% url 'dashboard:home' %}" class="{% if section == 'overview' %}active{% endif %}">
+                <span>📊</span> Overview
+            </a>
+            <a href="{% url 'dashboard:properties' %}" class="{% if section == 'properties' %}active{% endif %}">
+                <span>🏠</span> Properties
+            </a>
+            <a href="{% url 'dashboard:agents' %}" class="{% if section == 'agents' %}active{% endif %}">
+                <span>🤝</span> Agents
+            </a>
+            <a href="{% url 'dashboard:inquiries' %}" class="{% if section == 'inquiries' %}active{% endif %}">
+                <span>📨</span> Inquiries
+                {% if stats.unread %}<span class="dash-badge">{{ stats.unread }}</span>{% endif %}
+            </a>
+            {% if request.user.is_superuser %}
+            <a href="{% url 'dashboard:centers' %}" class="{% if section == 'centers' %}active{% endif %}">
+                <span>🏢</span> Centers
+            </a>
+            {% endif %}
+        </nav>
+        <div class="dash-sidebar-foot">
+            <a href="{% url 'properties:home' %}" target="_blank"><span>🌐</span> View Website</a>
+            <a href="{% url 'dashboard:logout' %}"><span>↩</span> Logout</a>
+        </div>
+    </aside>
+
+    <main class="dash-main">
+        <div class="dash-topbar">
+            <h1>{% block heading %}Dashboard{% endblock %}</h1>
+            {% if center %}<span class="dash-center-tag">🏢 {{ center.name }}</span>{% endif %}
+        </div>
+
+        {% if messages %}
+        <div class="dash-messages">
+            {% for message in messages %}
+                <div class="dash-alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="dash-content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+</body>
+</html>

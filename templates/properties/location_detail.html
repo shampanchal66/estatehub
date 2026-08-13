@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}{{ location.name }} — EstateHub{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="{% url 'properties:home' %}">Home</a> /
+            <a href="{% url 'properties:locations' %}">Locations</a> /
+            <span>{{ location.name }}</span>
+        </nav>
+        <p class="section-kicker">📍 Area</p>
+        <h1>{{ location.name }}</h1>
+        {% if location.description %}<p class="location-description">{{ location.description }}</p>{% endif %}
+        <p class="location-summary">{{ count }} propert{{ count|pluralize:"y,ies" }} within 25 km</p>
+    </div>
+</section>
+
+<section class="container section section-topless">
+    <div class="detail-layout">
+        <div>
+            <div class="grid">
+                {% for property in properties %}
+                    {% include "properties/includes/property_card.html" %}
+                {% empty %}
+                    <div class="empty-state">
+                        <span class="empty-icon">🗺️</span>
+                        <h3>No properties near {{ location.name }}</h3>
+                        <p>Try another area or browse all listings.</p>
+                        <a class="btn btn-primary" href="{% url 'properties:list' %}">Browse All Properties</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        <aside class="detail-side">
+            <div class="side-card">
+                <h3>About {{ location.name }}</h3>
+                {% if location.description %}<p class="side-hint">{{ location.description }}</p>{% endif %}
+                <p class="side-hint">📍 {{ location.latitude }}, {{ location.longitude }}</p>
+            </div>
+            <div class="side-card">
+                <h3>Area Map</h3>
+                <div class="map-frame">
+                    <iframe src="{{ map_embed }}" loading="lazy" title="Map of {{ location.name }}"></iframe>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>
+
+{% endblock %}

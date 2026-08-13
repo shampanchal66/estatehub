@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% load filters %}
+
+{% block title %}{{ property.title }} — EstateHub{% endblock %}
+
+{% block content %}
+
+<section class="page-header page-header-detail">
+    <div class="container">
+        <nav class="breadcrumb">
+            <a href="{% url 'properties:home' %}">Home</a> /
+            <a href="{% url 'properties:list' %}">Properties</a> /
+            <span>{{ property.title }}</span>
+        </nav>
+        <div class="detail-head">
+            <div>
+                <h1>{{ property.title }}</h1>
+                <p class="detail-location">📍 Located in {{ property.public_area }}{% if property.state %}, {{ property.state }}{% endif %}</p>
+                {% if property.area %}
+                <p class="privacy-note">🔒 Exact address is private — contact an agent for details.</p>
+                {% endif %}
+            </div>
+            <div class="detail-head-price">
+                <p class="price">{{ property.price|inr }}{% if property.offer_type == 'rent' %}<span class="price-period">/month</span>{% endif %}</p>
+                <span class="card-badge card-badge-{{ property.offer_type }}">{{ property.get_offer_type_display }}</span>
+                <span class="card-status">{{ property.get_status_display }}</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container section section-topless">
+    <div class="detail-layout">
+        <div class="detail-main">
+            <!-- Gallery -->
+            <div class="gallery">
+                {% if property.main_image %}
+                    <img class="gallery-main" id="gallery-main" src="{{ property.main_image.url }}" alt="{{ property.title }}" onclick="openLightbox(0)">
+                    <span class="gallery-zoom">⛶ Click to enlarge</span>
+                {% else %}
+                    <div class="no-image gallery-main">No Image</div>
+                {% endif %}
+            </div>
+            {% if property.images.all %}
+            <div class="gallery-thumbs">
+                {% if property.main_image %}
+                    <img src="{{ property.main_image.url }}" alt="Main photo" class="gallery-thumb active" onclick="setGallery(this, '{{ property.main_image.url }}', 0)">
+                {% endif %}
+                {% for image in property.images.all %}
+                    <img src="{{ image.image.url }}" alt="{{ image.caption }}" loading="lazy" class="gallery-thumb" onclick="setGallery(this, '{{ image.image.url }}', {{ forloop.counter }})">
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Specs -->
+            <div class="specs-grid">
+                <div class="spec"><span class="spec-icon">🛏</span><strong>{{ property.bedrooms }}</strong><span>Bedrooms</span></div>
+                <div class="spec"><span class="spec-icon">🛁</span><strong>{{ property.bathrooms }}</strong><span>Bathrooms</span></div>
+                {% if property.area_sqft %}<div class="spec"><span class="spec-icon">📐</span><strong>{{ property.area_sqft }}</strong><span>Sq Feet</span></div>{% endif %}
+                {% if property.year_built %}<div class="spec"><span class="spec-icon">🏗️</span><strong>{{ property.year_built }}</strong><span>Year Built</span></div>{% endif %}
+                {% if property.lot_size %}<div class="spec"><span class="spec-icon">🌳</span><strong>{{ property.lot_size }}</strong><span>Lot (sqft)</span></div>{% endif %}
+                {% if per_sqft %}
+                <div class="spec"><span class="spec-icon">💵</span><strong>{{ per_sqft|inr }}</strong><span>Per Sq Ft</span></div>
+                {% endif %}
+                <div class="spec"><span class="spec-icon">📅</span><strong>{{ property.created_at|date:"M Y" }}</strong><span>Listed</span></div>
+            </div>
+
+            <!-- Detailed info -->
+            <div class="detail-section detail-specs">
+                <h2>Property Details</h2>
+                <table class="detail-table">
+                    <tr><td>Property Type</td><td>{{ property.category.name }}</td></tr>
+                    <tr><td>Offer Type</td><td>{{ property.get_offer_type_display }}</td></tr>
+                    <tr><td>Status</td><td>{{ property.get_status_display }}</td></tr>
+                    <tr><td>Area / Neighbourhood</td><td>{{ property.public_area }}{% if property.state %}, {{ property.state }}{% endif %}</td></tr>
+                    <tr><td>Bedrooms</td><td>{{ property.bedrooms }}</td></tr>
+                    <tr><td>Bathrooms</td><td>{{ property.bathrooms }}</td></tr>
+                    {% if property.area_sqft %}<tr><td>Living Area</td><td>{{ property.area_sqft }} sq ft</td></tr>{% endif %}
+                    {% if property.lot_size %}<tr><td>Lot Size</td><td>{{ property.lot_size }} sq ft</td></tr>{% endif %}
+                    {% if property.year_built %}<tr><td>Year Built</td><td>{{ property.year_built }}</td></tr>{% endif %}
+                    {% if property.price %}<tr><td>Price</td><td>{{ property.price|inr }}{% if property.offer_type == 'rent' %} /month{% endif %}</td></tr>{% endif %}
+                    <tr><td>Last Updated</td><td>{{ property.updated_at|date:"M d, Y" }}</td></tr>
+                </table>
+            </div>
+
+            {% if property.features %}
+            <div class="detail-section">
+                <h2>Features & Amenities</h2>
+                <div class="feature-chips">
+                    {% for feature in property.features|splitlines %}
+                        <span class="feature-chip">✓ {{ feature }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Description -->
+            <div class="detail-section">
+                <h2>Description</h2>
+                <p class="detail-description">{{ property.description|linebreaks }}</p>
+            </div>
+
+            {% if map_center %}
+            <div class="detail-section">
+                <h2>Area</h2>
+                <p class="privacy-note">This property is in the <strong>{{ property.public_area }}</strong> area. We don't reveal the exact spot — the map below shows only a 100 m radius around where it's located. The precise address is shared after you contact an agent.</p>
+                <div class="map-frame" id="privacy-map" data-lat="{{ map_center.lat }}" data-lon="{{ map_center.lon }}" data-radius="{{ map_radius }}"></div>
+            </div>
+            {% endif %}
+        </div>
+
+        <aside class="detail-side">
+            <!-- Agents -->
+            <div class="side-card agent-panel">
+                <h3>Contact a Business Agent</h3>
+                {% if contact_agents %}
+                {% for agent in contact_agents %}
+                <div class="agent-mini">
+                    {% if agent.photo %}
+                        <img src="{{ agent.photo.url }}" alt="{{ agent.name }}">
+                    {% else %}
+                        <div class="agent-avatar">{{ agent.name|slice:":1" }}</div>
+                    {% endif %}
+                    <div>
+                        <strong>{{ agent.name }}</strong>
+                        {% if agent.phone %}<a href="tel:{{ agent.phone }}" class="agent-call">📞 {{ agent.phone }}</a>{% endif %}
+                    </div>
+                </div>
+                {% if agent.bio %}<p class="agent-bio">{{ agent.bio }}</p>{% endif %}
+                {% endfor %}
+                {% else %}
+                <p class="side-hint">An EstateHub business agent will contact you about this property.</p>
+                {% endif %}
+            </div>
+
+            <!-- Inquiry form -->
+            <div class="side-card inquiry-panel">
+                <h3>Request Information</h3>
+                <p class="side-hint">Interested in this property? Choose the agent you'd like to talk to and send a message.</p>
+                <form method="post" action="{% url 'properties:inquiry' property.slug %}">
+                    {% csrf_token %}
+                    {% if contact_agents %}
+                    <label class="field"><span>Contact agent</span>
+                        <select name="agent" required>
+                            {% for agent in contact_agents %}
+                                <option value="{{ agent.id }}" {% if agent == property.agent %}selected{% endif %}>{{ agent.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    {% endif %}
+                    <label class="field"><span>Your name</span><input type="text" name="name" placeholder="John Smith" required></label>
+                    <label class="field"><span>Email</span><input type="email" name="email" placeholder="john@email.com" required></label>
+                    <label class="field"><span>Phone (optional)</span><input type="text" name="phone" placeholder="+1 555 000 0000"></label>
+                    <label class="field"><span>Message</span><textarea name="message" rows="4" placeholder="I'd like to schedule a viewing..." required></textarea></label>
+                    <button class="btn btn-accent btn-block btn-lg" type="submit">Send Inquiry →</button>
+                </form>
+            </div>
+        </aside>
+    </div>
+</section>
+
+<!-- ============ RELATED ============ -->
+{% if related %}
+<section class="section section-gray">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="section-kicker">You may also like</p>
+                <h2 class="section-title">Related Properties</h2>
+            </div>
+        </div>
+        <div class="grid">
+            {% for property in related %}
+                {% include "properties/includes/property_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const GALLERY = [
+        {% for url in gallery_list %}"{{ url }}"{% if not forloop.last %}, {% endif %}{% endfor %}
+    ];
+    let currentIndex = 0;
+
+    function setGallery(thumb, src, index) {
+        document.getElementById('gallery-main').src = src;
+        currentIndex = index;
+        document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+        thumb.classList.add('active');
+    }
+
+    function openLightbox(index) {
+        currentIndex = index;
+        const overlay = document.getElementById('lightbox');
+        document.getElementById('lightbox-img').src = GALLERY[currentIndex];
+        overlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+        document.getElementById('lightbox').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    function lightboxNav(dir) {
+        currentIndex = (currentIndex + dir + GALLERY.length) % GALLERY.length;
+        document.getElementById('lightbox-img').src = GALLERY[currentIndex];
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (!document.getElementById('lightbox').classList.contains('open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') lightboxNav(-1);
+        if (e.key === 'ArrowRight') lightboxNav(1);
+    });
+</script>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    (function initPrivacyMap() {
+        const el = document.getElementById('privacy-map');
+        if (!el) return;
+        const center = [parseFloat(el.dataset.lat), parseFloat(el.dataset.lon)];
+        const radius = parseInt(el.dataset.radius, 10);
+        const map = L.map(el).setView(center, 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // 100 m radius circle rather than an exact pin — property lives somewhere in here.
+        const circle = L.circle(center, {
+            radius: radius,
+            color: '#1d4ed8',
+            weight: 2,
+            fillColor: '#3b82f6',
+            fillOpacity: 0.15
+        }).addTo(map);
+        map.fitBounds(circle.getBounds(), { padding: [20, 20] });
+        circle.bindTooltip('Property is somewhere within this 100 m area', { permanent: false });
+
+        setTimeout(() => map.invalidateSize(), 100);
+    })();
+</script>
+
+<div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <button class="lightbox-nav lightbox-prev" onclick="lightboxNav(-1)">&#10094;</button>
+    <img id="lightbox-img" src="" alt="Gallery preview">
+    <button class="lightbox-nav lightbox-next" onclick="lightboxNav(1)">&#10095;</button>
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Properties — EstateHub{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+    <div class="container">
+        <p class="section-kicker">Browse the market</p>
+        <h1>Properties</h1>
+        <p>{{ properties.paginator.count }} result{{ properties.paginator.count|pluralize }}
+            {% if filters.q %}for “{{ filters.q }}”{% endif %}</p>
+    </div>
+</section>
+
+<section class="container section section-topless">
+    <div class="list-layout">
+        <!-- ======== FILTER SIDEBAR ======== -->
+        <aside class="filter-sidebar">
+            <form class="filter-form" method="get" action="{% url 'properties:list' %}">
+                <h3>Search</h3>
+                <label class="field">
+                    <span>Keyword</span>
+                    <input type="text" name="q" placeholder="City, address, title..." value="{{ filters.q }}">
+                </label>
+
+                <h3 class="filter-heading">Offer Type</h3>
+                <label class="field">
+                    <select name="offer_type">
+                        <option value="">Any</option>
+                        <option value="sale" {% if filters.offer_type == 'sale' %}selected{% endif %}>For Sale</option>
+                        <option value="rent" {% if filters.offer_type == 'rent' %}selected{% endif %}>For Rent</option>
+                    </select>
+                </label>
+
+                <h3 class="filter-heading">Category</h3>
+                <label class="field">
+                    <select name="category">
+                        <option value="">All Categories</option>
+                        {% for c in categories %}
+                            <option value="{{ c.slug }}" {% if filters.category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <h3 class="filter-heading">Near a Location</h3>
+                <label class="field">
+                    <select name="location">
+                        <option value="">All Areas</option>
+                        {% for loc in locations %}
+                            <option value="{{ loc.slug }}" {% if filters.location == loc.slug %}selected{% endif %}>{{ loc.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                {% if location_obj %}
+                    <p class="filter-note">Showing properties within 25 km of <strong>{{ location_obj.name }}</strong>.</p>
+                {% endif %}
+
+                <h3 class="filter-heading">Price Range</h3>
+                <div class="field-row">
+                    <label class="field">
+                        <span>Min</span>
+                        <input type="number" name="min_price" placeholder="0" value="{{ filters.min_price }}">
+                    </label>
+                    <label class="field">
+                        <span>Max</span>
+                        <input type="number" name="max_price" placeholder="Any" value="{{ filters.max_price }}">
+                    </label>
+                </div>
+
+                <h3 class="filter-heading">Bedrooms</h3>
+                <label class="field">
+                    <select name="bedrooms">
+                        <option value="">Any</option>
+                        {% for n in "12345" %}
+                            <option value="{{ n }}" {% if filters.bedrooms == n %}selected{% endif %}>{{ n }}+ beds</option>
+                        {% endfor %}
+                    </select>
+                </label>
+
+                <button class="btn btn-primary btn-block" type="submit">Apply Filters</button>
+                <a class="btn btn-ghost btn-block" href="{% url 'properties:list' %}">Reset</a>
+            </form>
+        </aside>
+
+        <!-- ======== RESULTS ======== -->
+        <div class="list-results">
+            <div class="grid">
+                {% for property in properties %}
+                    {% include "properties/includes/property_card.html" %}
+                {% empty %}
+                    <div class="empty-state">
+                        <span class="empty-icon">🔍</span>
+                        <h3>No properties found</h3>
+                        <p>Try adjusting your search or clearing the filters.</p>
+                        <a class="btn btn-primary" href="{% url 'properties:list' %}">View All Properties</a>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if properties.has_other_pages %}
+            <nav class="pagination">
+                {% if properties.has_previous %}
+                    <a class="page-btn" href="?page={{ properties.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">← Prev</a>
+                {% endif %}
+                <span class="page-info">Page {{ properties.number }} of {{ properties.paginator.num_pages }}</span>
+                {% if properties.has_next %}
+                    <a class="page-btn" href="?page={{ properties.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}">Next →</a>
+                {% endif %}
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

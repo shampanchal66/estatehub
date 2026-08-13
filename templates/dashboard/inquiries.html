@@ -1,0 +1,72 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Inquiries{% endblock %}
+{% block heading %}Client Inquiries{% endblock %}
+
+{% block content %}
+<div class="dash-toolbar">
+    <form method="get" class="dash-search">
+        <input type="text" name="q" placeholder="Search client, email or property..." value="{{ filters.q }}">
+        <select name="read">
+            <option value="">All</option>
+            <option value="unread" {% if filters.read == 'unread' %}selected{% endif %}>Unread</option>
+            <option value="read" {% if filters.read == 'read' %}selected{% endif %}>Read</option>
+        </select>
+        <button class="btn btn-primary btn-sm" type="submit">Filter</button>
+    </form>
+</div>
+
+<div class="dash-panel">
+    <table class="dash-table">
+        <thead>
+            <tr>
+                <th>Client</th>
+                <th>Property</th>
+                <th>Assigned Agent</th>
+                <th>Message</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for i in inquiries %}
+            <tr class="{% if not i.is_read %}row-new{% endif %}">
+                <td>
+                    <strong>{{ i.name }}</strong><br>
+                    <small>{{ i.email }}</small>
+                    {% if i.phone %}<br><small>{{ i.phone }}</small>{% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'properties:detail' i.property.slug %}" target="_blank">{{ i.property.title }}</a>
+                </td>
+                <td>{{ i.agent.name|default:"—" }}</td>
+                <td class="dash-msg">{{ i.message|truncatewords:18 }}</td>
+                <td><small>{{ i.created_at|date:"M d, H:i" }}</small></td>
+                <td>
+                    {% if i.is_read %}<span class="dash-pill pill-green">Read</span>{% else %}<span class="dash-pill pill-amber">New</span>{% endif %}
+                </td>
+                <td class="dash-actions">
+                    <a href="{% url 'dashboard:inquiry_toggle' i.pk %}?next={% url 'dashboard:inquiries' %}" title="Toggle read/unread">{% if i.is_read %}📭{% else %}📖{% endif %}</a>
+                    <a href="{% url 'dashboard:inquiry_delete' i.pk %}" title="Delete" onclick="return confirm('Delete this inquiry?')">🗑</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7" class="dash-muted center">No inquiries found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if inquiries.has_other_pages %}
+<nav class="pagination">
+    {% if inquiries.has_previous %}
+        <a class="page-btn" href="?page={{ inquiries.previous_page_number }}&q={{ filters.q }}&read={{ filters.read }}">← Prev</a>
+    {% endif %}
+    <span class="page-info">Page {{ inquiries.number }} of {{ inquiries.paginator.num_pages }}</span>
+    {% if inquiries.has_next %}
+        <a class="page-btn" href="?page={{ inquiries.next_page_number }}&q={{ filters.q }}&read={{ filters.read }}">Next →</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

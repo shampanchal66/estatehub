@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}EstateHub — Find Your Dream Home in Pune{% endblock %}
+
+{% block content %}
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+    <div class="container hero-inner">
+        <p class="hero-kicker">Trusted by home buyers &amp; renters in Pune</p>
+        <h1 class="hero-title">Find Your Dream Home<br>In Pune</h1>
+        <p class="hero-sub">Buy, rent and invest with confidence. Verified listings across Kothrud, Baner, Viman Nagar, Hinjawadi &amp; more.</p>
+
+        <form class="hero-search" method="get" action="{% url 'properties:list' %}">
+            <input type="text" name="q" placeholder="Search by city, locality or title..." aria-label="Search">
+            <select name="offer_type" aria-label="Offer type">
+                <option value="">Buy or Rent</option>
+                <option value="sale">For Sale</option>
+                <option value="rent">For Rent</option>
+            </select>
+            <select name="category" aria-label="Category">
+                <option value="">All Categories</option>
+                {% for c in categories %}
+                    <option value="{{ c.slug }}">{{ c.name }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-accent" type="submit">Search</button>
+        </form>
+    </div>
+</section>
+
+<!-- ============ REAL INDIAN HOMES GALLERY ============ -->
+<section class="section indian-gallery reveal">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="section-kicker">Built for India</p>
+                <h2 class="section-title">Real Homes, Real India</h2>
+            </div>
+        </div>
+                <div class="grid">
+            <div class="indian-gallery-media"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Apartment_Building_Under_Construction_-_14_Ajay_Nagar_-_Dum_Dum_-_Kolkata_2017-08-08_4114.JPG/500px-Apartment_Building_Under_Construction_-_14_Ajay_Nagar_-_Dum_Dum_-_Kolkata_2017-08-08_4114.JPG" alt="Apartment block under construction in Kolkata"></div>
+            <div class="indian-gallery-media"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Residential_Building%2C_Hyderabad%2C_20022015.jpg/1920px-Residential_Building%2C_Hyderabad%2C_20022015.jpg" alt="Residential building in Hyderabad"></div>
+            <div class="indian-gallery-media"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/A_residential_apartment_in_Hitec_City%2C_Hyderabad.jpg/1920px-A_residential_apartment_in_Hitec_City%2C_Hyderabad.jpg" alt="Apartment in Hitec City, Hyderabad"></div>
+            <div class="indian-gallery-media"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Firuz-Ara_Apartment_Building%2C_Mumbai.jpg/500px-Firuz-Ara_Apartment_Building%2C_Mumbai.jpg" alt="Firuz-Ara Apartment Building, Mumbai"></div>
+            <div class="indian-gallery-media"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Golf_Edge_Apartment_Hyderabad.jpg/1920px-Golf_Edge_Apartment_Hyderabad.jpg" alt="Golf Edge Apartment, Hyderabad"></div>
+            <div class="indian-gallery-media"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Modern_gray_house_in_Punjab.jpg/500px-Modern_gray_house_in_Punjab.jpg" alt="Modern gray house in Punjab"></div>
+            <div class="indian-gallery-media"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Modern_residential_architecture_with_curved_design_and_exposed_brick_in_Mysore%2C_India.jpg/1920px-Modern_residential_architecture_with_curved_design_and_exposed_brick_in_Mysore%2C_India.jpg" alt="Curved modern home in Mysore"></div>
+        </div>
+<p class="section-sub" style="margin-top:24px">Photos are real residential architecture across India: Bengaluru, Mysore, Hyderabad, Mumbai, Kolkata, Punjab — all sourced from Wikimedia Commons with verified Indian locations.</p>
+    </div>
+</section>
+<section class="stats-band">
+    <div class="container stats-grid">
+        <div class="stat">
+            <span class="stat-number">{{ stats.properties }}+</span>
+            <span class="stat-label">Verified Listings</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">{{ stats.cities }}+</span>
+            <span class="stat-label">Cities Covered</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">{{ stats.agents }}</span>
+            <span class="stat-label">Trusted Agents</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">{{ stats.categories }}</span>
+            <span class="stat-label">Property Types</span>
+        </div>
+    </div>
+</section>
+
+<!-- ============ FEATURED ============ -->
+{% if featured %}
+<section class="section container">
+    <div class="section-head">
+        <div>
+            <p class="section-kicker">Hand-picked</p>
+            <h2 class="section-title">Featured Properties</h2>
+        </div>
+        <a href="{% url 'properties:list' %}" class="btn btn-outline">View All</a>
+    </div>
+    <div class="grid">
+        {% for property in featured %}
+            {% include "properties/includes/property_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ============ CATEGORIES ============ -->
+<section class="section section-gray">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="section-kicker">Browse by type</p>
+                <h2 class="section-title">Explore Property Types</h2>
+            </div>
+        </div>
+        <div class="category-grid">
+            {% for c in categories %}
+                <a class="category-card" href="{% url 'properties:list' %}?category={{ c.slug }}">
+                    <span class="category-icon">{% if c.slug == 'apartment' %}🏢{% elif c.slug == 'villa' %}🏰{% elif c.slug == 'independent-house' %}🏠{% elif c.slug == 'townhouse' %}🏘️{% elif c.slug == 'commercial' %}🏬{% elif c.slug == 'land' %}🏞️{% else %}🏡{% endif %}</span>
+                    <span class="category-name">{{ c.name }}</span>
+                    <span class="category-count">{{ c.properties.count }} listing{{ c.properties.count|pluralize }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ============ BROWSE BY LOCATION ============ -->
+{% if locations %}
+<section class="section container" id="locations">
+    <div class="section-head">
+        <div>
+            <p class="section-kicker">Search by locality</p>
+            <h2 class="section-title">Explore Localities Near You</h2>
+            <p class="section-sub">Pick an area and we'll show you verified homes nearby — exact addresses are shared only after you connect with an agent.</p>
+        </div>
+        <a href="{% url 'properties:locations' %}" class="btn btn-outline">All Areas</a>
+    </div>
+    <div class="locations-grid">
+        {% for loc in locations %}
+            <a class="location-card" href="{% url 'properties:location_detail' loc.slug %}">
+                <span class="location-pin">📍</span>
+                <div>
+                    <h3>{{ loc.name }}</h3>
+                    <span>{{ loc.properties.count }} listing{{ loc.properties.count|pluralize }} nearby</span>
+                </div>
+                <span class="location-arrow">→</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ============ LATEST ============ -->
+{% if latest %}
+<section class="section section-gray">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="section-kicker">Fresh on the market</p>
+                <h2 class="section-title">Latest Properties</h2>
+            </div>
+            <a href="{% url 'properties:list' %}" class="btn btn-outline">View All</a>
+        </div>
+        <div class="grid">
+            {% for property in latest %}
+                {% include "properties/includes/property_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ============ HOW IT WORKS (for home seekers) ============ -->
+<section class="section section-dark" id="how-it-works">
+    <div class="container">
+        <div class="section-head light">
+            <div>
+                <p class="section-kicker amber">Simple &amp; transparent</p>
+                <h2 class="section-title">How It Works For You</h2>
+            </div>
+        </div>
+        <div class="steps">
+            <div class="step">
+                <span class="step-num">01</span>
+                <h3>Search &amp; Filter</h3>
+                <p>Search by city, locality, budget and BHK type. Sale or rent — find exactly what fits your life.</p>
+            </div>
+            <div class="step">
+                <span class="step-num">02</span>
+                <h3>Explore Listings</h3>
+                <p>Browse real photos, features, specs and the neighbourhood map on every listing.</p>
+            </div>
+            <div class="step">
+                <span class="step-num">03</span>
+                <h3>Contact an Agent</h3>
+                <p>Send an inquiry and a verified EstateHub agent gets back to you with full details &amp; a site visit.</p>
+            </div>
+            <div class="step">
+                <span class="step-num">04</span>
+                <h3>Move In With Confidence</h3>
+                <p>Visit, verify and close the deal knowing your documents and prices are transparent.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ WHY US ============ -->
+<section class="section container" id="why-us">
+    <div class="section-head">
+        <div>
+            <p class="section-kicker">Why EstateHub</p>
+            <h2 class="section-title">Why Home Seekers Choose Us</h2>
+        </div>
+    </div>
+    <div class="why-grid">
+        <div class="why-card">
+            <span class="why-icon">✅</span>
+            <h3>Verified Listings</h3>
+            <p>Every property is vetted by our team. What you see is what you get — no fake photos or hidden surprises.</p>
+        </div>
+        <div class="why-card">
+            <span class="why-icon">🔒</span>
+            <h3>Privacy First</h3>
+            <p>Exact addresses stay private until you're ready. Your contact details are never shared without consent.</p>
+        </div>
+        <div class="why-card">
+            <span class="why-icon">📍</span>
+            <h3>Local Expertise</h3>
+            <p>Agents who know Pune's localities inside out, ready to guide you at every step.</p>
+        </div>
+        <div class="why-card">
+            <span class="why-icon">💰</span>
+            <h3>Transparent Pricing</h3>
+            <p>Clear prices in ₹ with honest area information. No inflated quotes — ever.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ============ AGENTS ============ -->
+{% if agents %}
+<section class="section section-gray" id="agents">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="section-kicker">Meet the team</p>
+                <h2 class="section-title">Our Verified Agents</h2>
+            </div>
+            <a href="{% url 'properties:list' %}" class="btn btn-outline">Browse Properties</a>
+        </div>
+        <div class="agents-grid">
+            {% for agent in agents %}
+                <div class="agent-card">
+                    {% if agent.photo %}
+                        <img src="{{ agent.photo.url }}" alt="{{ agent.name }}" class="agent-photo">
+                    {% else %}
+                        <div class="agent-photo agent-photo-placeholder">{{ agent.name|slice:":1" }}</div>
+                    {% endif %}
+                    <h3>{{ agent.name }}</h3>
+                    <p class="agent-role">Real Estate Agent</p>
+                    <p class="agent-bio">{{ agent.bio|truncatewords:18 }}</p>
+                    <div class="agent-contact">
+                        <a href="mailto:{{ agent.email }}">{{ agent.email }}</a>
+                        {% if agent.phone %}<a href="tel:{{ agent.phone }}">📞 {{ agent.phone }}</a>{% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ============ CTA ============ -->
+<section class="cta">
+    <div class="container cta-inner">
+        <h2>Ready to find your next home?</h2>
+        <p>Browse verified listings across Pune, connect with trusted local agents, and move in with confidence.</p>
+        <div class="cta-actions">
+            <a href="{% url 'properties:list' %}" class="btn btn-accent btn-lg">Explore Listings</a>
+            <a href="{% url 'properties:locations' %}" class="btn btn-light btn-lg">Browse by City</a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

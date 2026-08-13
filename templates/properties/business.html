@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}EstateHub for Business — Manage &amp; Grow Your Real Estate Business{% endblock %}
+
+{% block content %}
+
+<!-- ============ BUSINESS HERO ============ -->
+<section class="page-header">
+    <div class="container">
+        <p class="section-kicker amber">Built for real estate businesses</p>
+        <h1>One Platform to Publish, <br>Track &amp; Close Deals</h1>
+        <p>EstateHub powers your entire operation — a customer-facing website, an employee dashboard, agent referral links and a lead inbox that never misses an inquiry.</p>
+    </div>
+</section>
+
+<!-- ============ BUSINESS STATS ============ -->
+<section class="stats-band">
+    <div class="container stats-grid">
+        <div class="stat">
+            <span class="stat-number">24/7</span>
+            <span class="stat-label">Lead Capture</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">0</span>
+            <span class="stat-label">IT Skills Needed</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">100%</span>
+            <span class="stat-label">Leads Tracked</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">Multi</span>
+            <span class="stat-label">Branch Ready</span>
+        </div>
+    </div>
+</section>
+
+<!-- ============ WHAT YOU GET ============ -->
+<section class="section container">
+    <div class="section-head">
+        <div>
+            <p class="section-kicker">Everything included</p>
+            <h2 class="section-title">What EstateHub Gives Your Business</h2>
+        </div>
+    </div>
+    <div class="why-grid">
+        <div class="why-card">
+            <span class="why-icon">🖥️</span>
+            <h3>Customer Website</h3>
+            <p>A modern public site where buyers &amp; renters search, filter and enquire — this very site, branded for your business.</p>
+        </div>
+        <div class="why-card">
+            <span class="why-icon">📊</span>
+            <h3>Employee Dashboard</h3>
+            <p>Your team manages properties, agents and inquiries from a single control panel. No coding required.</p>
+        </div>
+        <div class="why-card">
+            <span class="why-icon">🤝</span>
+            <h3>Agent Referral Links</h3>
+            <p>Every agent gets a personal link to share with clients, showing their own listings. Know who brings business.</p>
+        </div>
+        <div class="why-card">
+            <span class="why-icon">📨</span>
+            <h3>Lead Inbox</h3>
+            <p>Every inquiry is stored with read/unread tracking and agent assignment — nothing slips through the cracks.</p>
+        </div>
+        <div class="why-card">
+            <span class="why-icon">🏢</span>
+            <h3>Multi-Branch Centers</h3>
+            <p>Create centers (e.g. Pune HQ, Koregaon Park, Hinjawadi) and let each branch manage its own listings and agents.</p>
+        </div>
+        <div class="why-card">
+            <span class="why-icon">🗺️</span>
+            <h3>Area-Based Listings</h3>
+            <p>Tag every property to a locality so buyers find nearby homes — while exact addresses stay private until they enquire.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="section section-dark" id="how">
+    <div class="container">
+        <div class="section-head light">
+            <div>
+                <p class="section-kicker amber">Simple workflow</p>
+                <h2 class="section-title">How It Works</h2>
+            </div>
+        </div>
+        <div class="steps">
+            <div class="step">
+                <span class="step-num">01</span>
+                <h3>Agents Publish Listings</h3>
+                <p>Your team adds properties, photos and prices in the dashboard. Publish instantly — no IT skills needed.</p>
+            </div>
+            <div class="step">
+                <span class="step-num">02</span>
+                <h3>Listings Go Live</h3>
+                <p>Properties appear on the public website within seconds, fully searchable and filterable for customers.</p>
+            </div>
+            <div class="step">
+                <span class="step-num">03</span>
+                <h3>Leads Flow In</h3>
+                <p>Buyers submit inquiries on every listing. Every lead is captured in the dashboard so nothing is lost.</p>
+            </div>
+            <div class="step">
+                <span class="step-num">04</span>
+                <h3>Your Team Closes Deals</h3>
+                <p>Agents follow up on organized leads, arrange viewings and close deals faster than ever.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta">
+    <div class="container cta-inner">
+        <h2>Ready to modernize your real estate business?</h2>
+        <p>See the live customer website and the employee dashboard working together.</p>
+        <div class="cta-actions">
+            <a href="{% url 'dashboard:login' %}" class="btn btn-accent btn-lg">Employee Dashboard</a>
+            <a href="{% url 'properties:list' %}" class="btn btn-light btn-lg">Explore the Customer Site</a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

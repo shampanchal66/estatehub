@@ -1,0 +1,95 @@
+{% extends "dashboard/base.html" %}
+{% load filters %}
+
+{% block title %}Overview{% endblock %}
+{% block heading %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<div class="dash-stats">
+    <div class="dash-stat-card">
+        <span class="dash-stat-icon">🏠</span>
+        <div>
+            <span class="dash-stat-num">{{ stats.properties }}</span>
+            <span class="dash-stat-label">Total Properties</span>
+        </div>
+        <a href="{% url 'dashboard:properties' %}">Manage →</a>
+    </div>
+    <div class="dash-stat-card">
+        <span class="dash-stat-icon">✅</span>
+        <div>
+            <span class="dash-stat-num">{{ stats.published }}</span>
+            <span class="dash-stat-label">Published</span>
+        </div>
+    </div>
+    <div class="dash-stat-card">
+        <span class="dash-stat-icon">🤝</span>
+        <div>
+            <span class="dash-stat-num">{{ stats.agents }}</span>
+            <span class="dash-stat-label">Registered Agents</span>
+        </div>
+        <a href="{% url 'dashboard:agents' %}">Manage →</a>
+    </div>
+    <div class="dash-stat-card">
+        <span class="dash-stat-icon">📨</span>
+        <div>
+            <span class="dash-stat-num">{{ stats.inquiries }}</span>
+            <span class="dash-stat-label">Inquiries</span>
+        </div>
+        <a href="{% url 'dashboard:inquiries' %}">View →</a>
+    </div>
+</div>
+
+<div class="dash-quick">
+    <a class="btn btn-primary" href="{% url 'dashboard:property_add' %}">+ Add Property</a>
+    <a class="btn btn-outline" href="{% url 'dashboard:agent_add' %}">+ Register Agent</a>
+</div>
+
+<div class="dash-grid-2">
+    <div class="dash-panel">
+        <div class="dash-panel-head">
+            <h3>Recent Inquiries</h3>
+            <a href="{% url 'dashboard:inquiries' %}">View all</a>
+        </div>
+        {% if recent_inquiries %}
+        <table class="dash-table">
+            <thead><tr><th>Client</th><th>Property</th><th>Agent</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for i in recent_inquiries %}
+                <tr>
+                    <td>{{ i.name }}<br><small>{{ i.email }}</small></td>
+                    <td>{{ i.property.title }}</td>
+                    <td>{{ i.agent.name|default:"—" }}</td>
+                    <td>{% if i.is_read %}<span class="dash-pill pill-green">Read</span>{% else %}<span class="dash-pill pill-amber">New</span>{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p class="dash-muted">No inquiries yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="dash-panel">
+        <div class="dash-panel-head">
+            <h3>Recent Properties</h3>
+            <a href="{% url 'dashboard:properties' %}">View all</a>
+        </div>
+        {% if recent_properties %}
+        <table class="dash-table">
+            <thead><tr><th>Property</th><th>Price</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for p in recent_properties %}
+                <tr>
+                    <td>{{ p.title }}</td>
+                    <td>{{ p.price|inr }}</td>
+                    <td>{% if p.is_published %}<span class="dash-pill pill-green">Published</span>{% else %}<span class="dash-pill">Draft</span>{% endif %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p class="dash-muted">No properties yet. Add your first listing.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

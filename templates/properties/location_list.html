@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Browse by Area — EstateHub{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+    <div class="container">
+        <p class="section-kicker">Search by area</p>
+        <h1>Explore Locations</h1>
+        <p>Choose an area to see all properties nearby. Exact addresses stay private.</p>
+    </div>
+</section>
+
+<section class="container section section-topless">
+    <div class="locations-list">
+        {% for loc in locations %}
+            <a class="location-row" href="{% url 'properties:location_detail' loc.slug %}">
+                <span class="location-pin">📍</span>
+                <div class="location-row-main">
+                    <h3>{{ loc.name }}</h3>
+                    {% if loc.description %}<p>{{ loc.description }}</p>{% endif %}
+                </div>
+                <span class="location-row-count">{{ loc.properties.count }} listing{{ loc.properties.count|pluralize }}</span>
+                <span class="location-arrow">→</span>
+            </a>
+        {% empty %}
+            <div class="empty-state">
+                <span class="empty-icon">🗺️</span>
+                <h3>No areas yet</h3>
+                <p>Areas will appear here once properties are added.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

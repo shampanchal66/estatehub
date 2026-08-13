@@ -1,0 +1,80 @@
+{% extends "dashboard/base.html" %}
+{% load filters %}
+
+{% block title %}Properties{% endblock %}
+{% block heading %}Properties{% endblock %}
+
+{% block content %}
+<div class="dash-toolbar">
+    <form method="get" class="dash-search">
+        <input type="text" name="q" placeholder="Search title, city or agent..." value="{{ filters.q }}">
+        <select name="status">
+            <option value="">All statuses</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn btn-primary btn-sm" type="submit">Search</button>
+    </form>
+    <a class="btn btn-accent btn-sm" href="{% url 'dashboard:property_add' %}">+ Add Property</a>
+</div>
+
+<div class="dash-panel">
+    <table class="dash-table">
+        <thead>
+            <tr>
+                <th>Photo</th>
+                <th>Title</th>
+                <th>Price</th>
+                <th>Area</th>
+                <th>Agent</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for p in properties %}
+            <tr>
+                <td>
+                    {% if p.main_image %}
+                        <img src="{{ p.main_image.url }}" alt="" class="dash-thumb">
+                    {% else %}
+                        <span class="dash-thumb dash-thumb-empty">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <strong>{{ p.title }}</strong>
+                    <br><small>{{ p.get_offer_type_display }} • {{ p.bedrooms }} bd / {{ p.bathrooms }} ba</small>
+                </td>
+                <td>{{ p.price|inr }}</td>
+                <td>{{ p.public_area }}</td>
+                <td>{{ p.agent.name }}</td>
+                <td>
+                    <span class="dash-pill {% if p.is_published %}pill-green{% else %}pill-gray{% endif %}">{{ p.get_status_display }}</span>
+                    {% if p.is_featured %}<br><span class="dash-pill pill-amber">★ Featured</span>{% endif %}
+                </td>
+                <td class="dash-actions">
+                    <a href="{% url 'properties:detail' p.slug %}" target="_blank" title="View">👁</a>
+                    <a href="{% url 'dashboard:property_edit' p.pk %}" title="Edit">✏️</a>
+                    <a href="{% url 'dashboard:property_delete' p.pk %}" title="Delete" onclick="return confirm('Delete this property?')">🗑</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7" class="dash-muted center">No properties found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if properties.has_other_pages %}
+<nav class="pagination">
+    {% if properties.has_previous %}
+        <a class="page-btn" href="?page={{ properties.previous_page_number }}&q={{ filters.q }}&status={{ filters.status }}">← Prev</a>
+    {% endif %}
+    <span class="page-info">Page {{ properties.number }} of {{ properties.paginator.num_pages }}</span>
+    {% if properties.has_next %}
+        <a class="page-btn" href="?page={{ properties.next_page_number }}&q={{ filters.q }}&status={{ filters.status }}">Next →</a>
+    {% endif %}
+</nav>
+{% endif %}
+{% endblock %}

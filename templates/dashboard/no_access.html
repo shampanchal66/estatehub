@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Access denied{% endblock %}
+{% block heading %}No Access{% endblock %}
+
+{% block content %}
+<div class="dash-empty">
+    <span class="dash-empty-icon">🔒</span>
+    <h2>Access denied</h2>
+    <p>You don't have permission to view this page. Your account must be linked to a business center.</p>
+    <a class="btn btn-primary" href="{% url 'dashboard:login' %}">Go to Sign In</a>
+</div>
+{% endblock %}

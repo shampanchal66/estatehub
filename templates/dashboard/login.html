@@ -1,0 +1,38 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Sign in{% endblock %}
+
+{% block content %}
+<div class="dash-login-wrap">
+    <div class="dash-login-card">
+        <div class="dash-login-brand">
+            <span class="brand-mark">EH</span>
+            <h1>EstateHub Dashboard</h1>
+            <p>Sign in to manage properties, agents and inquiries.</p>
+        </div>
+        {% if form.errors %}
+            <div class="dash-alert alert-error">Invalid username or password.</div>
+        {% endif %}
+        <form method="post" class="dash-login-form">
+            {% csrf_token %}
+            <label class="field">
+                <span>Username</span>
+                <input type="text" name="username" autofocus required placeholder="e.g. manager1">
+            </label>
+            <label class="field">
+                <span>Password</span>
+                <input type="password" name="password" required placeholder="••••••••">
+            </label>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Sign In</button>
+        </form>
+        <div class="dash-login-demo">
+            <p><strong>Demo accounts</strong></p>
+            <p>manager1 / admin12345 — Center Manager (Head Office)</p>
+            <p>staff1 / admin12345 — Staff (West Branch)</p>
+            <p>admin / admin12345 — Administrator (all centers)</p>
+        </div>
+        <p class="dash-login-back"><a href="{% url 'properties:home' %}">← Back to website</a></p>
+    </div>
+</div>
+{% endblock %}

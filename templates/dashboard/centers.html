@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Centers{% endblock %}
+{% block heading %}Business Centers{% endblock %}
+
+{% block content %}
+<div class="dash-grid-3">
+    {% for center in centers %}
+    <div class="dash-panel">
+        <div class="dash-panel-head">
+            <h3>🏢 {{ center.name }}</h3>
+        </div>
+        <p class="dash-muted">
+            {{ center.address }}<br>
+            {{ center.city }}<br>
+            {{ center.phone }}<br>
+            {{ center.email }}
+        </p>
+        <div class="dash-agent-stats">
+            <span><strong>{{ center.num_agents }}</strong> agents</span>
+            <span><strong>{{ center.num_employees }}</strong> employees</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

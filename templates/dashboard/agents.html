@@ -1,0 +1,44 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Agents{% endblock %}
+{% block heading %}Registered Agents{% endblock %}
+
+{% block content %}
+<div class="dash-toolbar">
+    <form method="get" class="dash-search">
+        <input type="text" name="q" placeholder="Search by name or email..." value="{{ filters.q }}">
+        <button class="btn btn-primary btn-sm" type="submit">Search</button>
+    </form>
+    <a class="btn btn-accent btn-sm" href="{% url 'dashboard:agent_add' %}">+ Register Agent</a>
+</div>
+
+<div class="dash-grid-3">
+    {% for agent in agents %}
+    <div class="dash-agent-card">
+        <div class="dash-agent-head">
+            {% if agent.photo %}
+                <img src="{{ agent.photo.url }}" alt="{{ agent.name }}">
+            {% else %}
+                <div class="dash-avatar dash-avatar-lg">{{ agent.name|slice:":1" }}</div>
+            {% endif %}
+            <div>
+                <h3>{{ agent.name }}</h3>
+                <span>{{ agent.center.name|default:"No center" }}</span>
+            </div>
+        </div>
+        <p class="dash-agent-contact">{{ agent.email }}<br>{{ agent.phone }}</p>
+        <div class="dash-agent-stats">
+            <span><strong>{{ agent.num_props }}</strong> properties</span>
+            <span><strong>{{ agent.num_leads }}</strong> leads</span>
+        </div>
+        <p class="dash-agent-ref">Referral link:<br><code>{{ request.scheme }}://{{ request.get_host }}{% url 'properties:agent' agent.referral_code %}</code></p>
+        <div class="dash-agent-actions">
+            <a class="btn btn-outline btn-sm" href="{% url 'dashboard:agent_edit' agent.pk %}">Edit</a>
+            <a class="btn btn-ghost btn-sm" href="{% url 'dashboard:agent_delete' agent.pk %}" onclick="return confirm('Remove this agent?')">Delete</a>
+        </div>
+    </div>
+    {% empty %}
+        <p class="dash-muted">No agents registered yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

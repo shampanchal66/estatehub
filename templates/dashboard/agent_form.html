@@ -1,0 +1,46 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="dash-form-wrap">
+    <form method="post" enctype="multipart/form-data" class="dash-form">
+        {% csrf_token %}
+        <div class="dash-form-section">
+            <h3>Agent Details</h3>
+            <div class="dash-form-grid">
+                <label class="field">
+                    <span>Full name *</span>
+                    <input type="text" name="name" value="{{ form.name.value|default:'' }}" required>
+                </label>
+                <label class="field">
+                    <span>Email *</span>
+                    <input type="email" name="email" value="{{ form.email.value|default:'' }}" required>
+                </label>
+                <label class="field">
+                    <span>Phone</span>
+                    <input type="text" name="phone" value="{{ form.phone.value|default:'' }}">
+                </label>
+                <label class="field">
+                    <span>Referral code</span>
+                    <input type="text" name="referral_code" value="{{ form.referral_code.value|default:'' }}">
+                    <em class="dash-hint">Auto-generated if left empty. Used in referral links.</em>
+                </label>
+                <label class="field">
+                    <span>Photo</span>
+                    <input type="file" name="photo" accept="image/*">
+                </label>
+                <label class="field">
+                    <span>Bio</span>
+                    <textarea name="bio" rows="3">{{ form.bio.value|default:'' }}</textarea>
+                </label>
+            </div>
+        </div>
+        <div class="dash-form-actions">
+            <button class="btn btn-primary" type="submit">Save Agent</button>
+            <a class="btn btn-ghost" href="{% url 'dashboard:agents' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

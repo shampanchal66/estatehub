@@ -1,0 +1,36 @@
+{% load filters %}
+<article class="property-card reveal">
+    <a href="{{ property.get_absolute_url }}" class="property-card-media">
+        {% if property.main_image %}
+            <img src="{{ property.main_image.url }}" alt="{{ property.title }}" loading="lazy">
+        {% else %}
+            <div class="no-image">No Image Available</div>
+        {% endif %}
+        <span class="card-badge card-badge-{{ property.offer_type }}">{{ property.get_offer_type_display }}</span>
+        {% if property.is_featured %}
+            <span class="card-badge card-badge-featured">★ Featured</span>
+        {% endif %}
+    </a>
+    <div class="property-card-body">
+        <div class="card-topline">
+            <p class="price">{{ property.price|inr }}{% if property.offer_type == 'rent' %}<span class="price-period">/month</span>{% endif %}</p>
+            <span class="card-status">{{ property.get_status_display }}</span>
+        </div>
+        <h3 class="card-title">
+            <a href="{{ property.get_absolute_url }}">{{ property.title }}</a>
+        </h3>
+        <p class="card-location">📍 {{ property.public_area }}
+            {% if distances and property.id in distances %}
+                <span class="distance-chip">{{ distances|get_item:property.id }} km away</span>
+            {% endif %}
+        </p>
+        <div class="card-specs">
+            <span>🛏 {{ property.bedrooms }} bd</span>
+            <span>🛁 {{ property.bathrooms }} ba</span>
+            {% if property.area_sqft %}<span>📐 {{ property.area_sqft }} sqft</span>{% endif %}
+        </div>
+        <div class="card-footer">
+            <a href="{{ property.get_absolute_url }}" class="card-link">View Details →</a>
+        </div>
+    </div>
+</article>
